@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { ProjectListContext } from "@/features/projects/components/project-navigation";
+import { useContext, useRef, useState } from "react";
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { useWorkspace } from "./workspace-context";
 import {
-  Building2, Users, UserRound, Blocks, BriefcaseBusiness, ChevronDown, ChevronRight, Diamond, Ellipsis,
+  ArrowLeft, Trash2, Search, Building2, Users, UserRound, Blocks, BriefcaseBusiness, ChevronDown, ChevronRight, Diamond, Ellipsis,
   House, MessageSquare, Menu, PanelLeftClose, PanelLeftOpen, X, PenLine, Settings, SlidersHorizontal,
   Sparkles, SquareStack, StickyNote, UserRoundCheck,
 } from "lucide-react";
@@ -29,10 +30,17 @@ const heading = "mt-3 flex h-8 shrink-0 items-center justify-between px-2 text-[
 
 const toggleStyle = "grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-[#c8cbcc] hover:bg-[#303031] hover:text-white";
 
+function useWorkspaceSettings() {
+  const segments = useSelectedLayoutSegments();
+  return segments[1] === "settings" || (segments.length === 1 && segments[0] === "settings");
+}
+
 export function WorkspaceSidebar() {
   const workspace = useWorkspace();
   const [collapsed, setCollapsed] = useState(false);
-  const active = ["settings", "profile"].includes(useSelectedLayoutSegments().at(-1) ?? "") ? "Settings" : "Work";
+  const segments = useSelectedLayoutSegments();
+  const projectSettings = segments[1] === "projects" && segments[3] === "settings";
+  const active = useWorkspaceSettings() || projectSettings ? "Settings" : "Work";
 
   return (
     <>
@@ -76,7 +84,7 @@ export function WorkspaceSidebar() {
       >
         <div className="flex h-full w-[250px] flex-col rounded-l-lg border border-[#252526] bg-[#141415] font-medium text-[#c8cbcc]">
           <div className="flex h-12 shrink-0 items-center gap-3 pr-2 pl-4">
-            <h2 className="mr-auto text-base text-white">{active}</h2>
+            <h2 className="mr-auto text-base text-white">{projectSettings ? "Project settings" : active}</h2>
             {active === "Work" && <SlidersHorizontal size={16} />}
             <button
               className={toggleStyle}
@@ -99,7 +107,7 @@ export function WorkspaceSidebar() {
 export function MobileSidebar() {
   const workspace = useWorkspace();
   const drawer = useRef<HTMLDialogElement>(null);
-  const settings = ["settings", "profile"].includes(useSelectedLayoutSegments().at(-1) ?? "");
+  const settings = useWorkspaceSettings();
   const close = () => drawer.current?.close();
 
   return (
@@ -127,10 +135,24 @@ export function MobileSidebar() {
 }
 
 function PanelContent({ settings, onNavigate }: { settings: boolean; onNavigate?: () => void }) {
-  const { active, settings: settingsPath } = useWorkspace();
+  const { active, home, settings: settingsPath } = useWorkspace();
   const segments = useSelectedLayoutSegments();
   const profile = !active || segments.length === 1 || segments.at(-1) === "profile";
+  const members = segments.at(-1) === "members";
   const highlight = " bg-[#2c2c2d] text-white";
+  const list = useContext(ProjectListContext);
+  const projects = list && list.slug === active?.slug ? list.projects : [];
+  const base = active ? "/workspaces/" + encodeURIComponent(active.slug) + "/projects" : "";
+  const projectLink = active && (
+    <Link href={base} onClick={onNavigate} className={row + (segments.at(-1) === "projects" ? highlight : " hover:bg-white/5")}>
+      <BriefcaseBusiness size={16} /> Projects
+    </Link>
+  );
+  if (segments[1] === "projects" && segments[3] === "settings") {
+    const id = segments[2];
+    const project = projects.find((p) => p.id === id);
+    return <ProjectPanel base={base + "/" + encodeURIComponent(id)} name={project?.name} code={project?.identifier} close={onNavigate} />;
+  }
   if (settings) {
     return (
       <div className="overflow-y-auto px-3">
@@ -141,14 +163,19 @@ function PanelContent({ settings, onNavigate }: { settings: boolean; onNavigate?
         </Link>
         <h3 className={heading}>Workspace</h3>
         {active && (
-          <Link href={settingsPath} onClick={onNavigate} aria-current={!profile ? "page" : undefined}
-            className={row + (!profile ? highlight : " hover:bg-white/5")}>
+          <Link href={settingsPath} onClick={onNavigate} aria-current={!profile && !members ? "page" : undefined}
+            className={row + (!profile && !members ? highlight : " hover:bg-white/5")}>
             <Building2 size={16} /> General
           </Link>
         )}
-        <div className={row}><Users size={16} /> Members</div>
+        {active && (
+          <Link href={settingsPath + "/members"} onClick={onNavigate} aria-current={members ? "page" : undefined}
+            className={row + (members ? highlight : " hover:bg-white/5")}>
+            <Users size={16} /> Members
+          </Link>
+        )}
         <div className={row}><Building2 size={16} /> Workspace Governance</div>
-        <div className={row}><BriefcaseBusiness size={16} /> Projects</div>
+        {projectLink}
       </div>
     );
   }
@@ -159,16 +186,26 @@ function PanelContent({ settings, onNavigate }: { settings: boolean; onNavigate?
         <button disabled className="my-3 mt-0.5 flex h-8 shrink-0 items-center gap-2 rounded-md border border-[#36393a] bg-[#1f2021] px-3">
           <SquareStack size={16} /> New work item
         </button>
-        {shortcuts.map(({ label, icon: Icon }) => (
-          <div key={label} className={`${row} ${label === "Home" ? "bg-[#2c2c2d] text-[#e5e6e7]" : ""}`}>
+        {shortcuts.map(({ label, icon: Icon }) => label === "Home" ? (
+          <Link href={home} key={label} onClick={onNavigate} className={row + (!segments.length || segments.at(-1) === "home" ? highlight : " hover:bg-white/5")}>
             <Icon size={16} /> {label}
-          </div>
-        ))}
+          </Link>
+        ) : <div key={label} className={row}><Icon size={16} /> {label}</div>)}
         <h3 className={heading}><span className="truncate">{active?.name ?? "Workspace"}</span> <ChevronDown size={14} /></h3>
-        <div className={row}><BriefcaseBusiness size={16} /> Projects</div>
+        {projectLink}
         <div className={row}><Ellipsis size={16} /> More</div>
-        <h3 className={heading}>Projects <ChevronDown size={14} /></h3>
-        {active && <p className="truncate px-2 py-1 text-xs text-zinc-500">/{active.slug}</p>}
+        {active && (
+          <details open className="group">
+            <summary className={heading + " cursor-pointer list-none"}>Projects <ChevronDown size={14} className="-rotate-90 group-open:rotate-0" /></summary>
+            {projects.map((p) => (
+              <Link key={p.id} href={base + "/" + encodeURIComponent(p.id) + "/overview"} onClick={onNavigate}
+                className={row + (segments[2] === p.id ? highlight : " hover:bg-white/5")}>
+                <span className="grid size-5 shrink-0 place-items-center rounded bg-sky-400/15 text-xs text-sky-300">{p.identifier[0]}</span>
+                <span className="truncate">{p.name}</span>
+              </Link>
+            ))}
+          </details>
+        )}
         <div className="mt-auto flex items-center justify-between px-2 pt-6 pb-1 text-[13px] text-[#afb2b3]">
           Try <ChevronRight size={14} />
         </div>
@@ -177,5 +214,39 @@ function PanelContent({ settings, onNavigate }: { settings: boolean; onNavigate?
         <span className="inline-block rounded-md bg-[#232425] px-2.5 py-1 text-[13px]">Business trial ends in 13d</span>
       </div>
     </>
+  );
+}
+
+function ProjectPanel({ base, name, code, close }: {
+  base: string; name?: string; code?: string; close?: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const selected = useSelectedLayoutSegments()[4] === "members" ? "Members" : "General";
+  const links = [
+    { title: "General", icon: Settings, path: "/settings#general" },
+    { title: "Members", icon: Users, path: "/settings/members" },
+    { title: "Project lead", icon: UserRound, path: "/settings#lead" },
+    { title: "Delete", icon: Trash2, path: "/settings#delete" },
+  ].filter((link) => link.title.toLowerCase().includes(query.toLowerCase().trim()));
+  return (
+    <nav className="overflow-y-auto px-3">
+      <Link href={base + "/overview"} onClick={close} className="my-3 flex items-center gap-2 rounded-md p-2 hover:bg-white/5">
+        <ArrowLeft size={16} />
+        <span className="min-w-0"><span className="block truncate">{name ?? "Overview"}</span>
+          <span className="text-xs text-zinc-400">{code}</span></span>
+      </Link>
+      <label className="mb-4 flex items-center gap-2 rounded-md border border-white/10 bg-[#1f2021] px-2 py-1.5 text-zinc-400 focus-within:border-sky-400">
+        <Search size={14} /><input type="search" aria-label="Search settings" placeholder="Search settings" className="min-w-0 text-[13px] outline-none"
+          value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      {links.map(({ title, icon: Icon, path }) => (
+        <Link key={path} href={base + path} onClick={close} className={row + (title === selected ? " bg-white/10 text-white" : " hover:bg-white/5")}>
+          <Icon size={16} />{title}
+        </Link>
+      ))}
+      {!links.length && <p className="p-2 text-zinc-400">No matching settings</p>}
+      <h3 className={heading}>Project</h3>
+      <Link href={base + "/issues"} onClick={close} className={row + " hover:bg-white/5"}><SquareStack size={16} />Work items</Link>
+    </nav>
   );
 }

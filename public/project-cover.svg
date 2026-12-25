@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 184">
+ <defs>
+  <radialGradient id="sky" cy="110%" r="110%"><stop stop-color="#ffd5a0"/><stop offset=".38" stop-color="#7796bd"/><stop offset="1" stop-color="#172742"/></radialGradient>
+  <pattern id="stars" width="143" height="81" patternUnits="userSpaceOnUse"><path stroke="#fff" opacity=".6" stroke-linecap="round" d="M11 15h.3M72 8h.6M42 51h.2M112 43h1M26 72h.4M92 64h.3M121 18h.4"/></pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h800v184H0z"/>
+ <path fill="url(#stars)" d="M0 0h800v100H0z"/>
+ <circle fill="#fff5db" cx="400" cy="117" r="23"/>
+ <path fill="#485c7a" d="M0 77l95 37 63-19 37 17 54-26 84 45 45-7 26 10 94-28 54 7 64-34 43 19 50-23 91 25v84H0"/>
+ <path fill="#25374f" d="M0 99l84-9 111 49 85-23 96 35 128-19 99-30 54 12 143-49v119H0"/>
+ <path fill="#111c2c" d="M0 110q86 9 171 39t223 21q79-2 176-27t230-35v76H0"/>
+</svg>

@@ -31,5 +31,26 @@ export const createWorkspaceSchema = z.object({
 });
 
 export type CreateWorkspaceInput = z.infer<
-  typeof createWorkspaceSchema
->;
+  typeof createWorkspaceSchema>;
+
+export const memberSchema = z.object({
+  workspace_id: z.string(),
+  user_id: z.string(),
+
+  role: z.enum([
+    "owner",
+    "admin",
+    "member",
+    "guest",
+  ]),
+
+  created_at: z.string(),
+  updated_at: z.string(),
+
+  user: z.object({
+    id: z.string(),
+    email: z.email(),
+    display_name: z.string(),
+    avatar_url: z.string().nullable(),
+  }),
+});

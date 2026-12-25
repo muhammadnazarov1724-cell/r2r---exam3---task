@@ -27,7 +27,11 @@ export function WorkspaceList({ userId }: { userId: string }) {
         ) : <p className="text-zinc-300">{others.length ? "Choose a workspace" : "No workspaces yet"}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href={settings} className={smallButton + " hover:bg-[#373839]"}><Settings size={14} /> Settings</Link>
-          <button disabled className={smallButton}><UserPlus size={14} /> Invite members</button>
+          {active && (
+            <Link href={settings + "/members?invite=1"} className={smallButton + " hover:bg-[#373839]"}>
+              <UserPlus size={14} /> Invite members
+            </Link>
+          )}
         </div>
       </div>
       {others.map((item) => (

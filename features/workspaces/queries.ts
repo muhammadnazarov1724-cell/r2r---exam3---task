@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { apiFetch } from "@/lib/apiFetch";
-import { workspaceSchema } from "./schema";
+import { memberSchema, workspaceSchema } from "./schema";
 
 
 // GET ALL
@@ -20,4 +20,14 @@ export async function getWorkspaceBySlug(slug: string) {
   );
 
   return workspaceSchema.parse(data);
+}
+
+
+// GET MEMBERS
+export async function getMembers(slug: string) {
+  const data = await apiFetch.get(
+    `/workspaces/${encodeURIComponent(slug)}/members`
+  );
+
+  return z.array(memberSchema).parse(data);
 }

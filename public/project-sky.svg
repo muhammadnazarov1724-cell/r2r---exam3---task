@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="night" x2=".12" y2="1">
+      <stop stop-color="#101d33"/><stop offset=".65" stop-color="#2d405e"/><stop offset="1" stop-color="#57647a"/>
+    </linearGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/></filter>
+    <g id="stars" fill="none" stroke="#bdd9fe" stroke-linecap="round">
+      <circle r="144" stroke-dasharray="25 30 31 68 18 41" opacity=".48"/>
+      <circle r="178" stroke-dasharray="42 80 21 70 46 15" opacity=".4"/>
+      <circle r="227" stroke-dasharray="34 76 24 65 32 17" opacity=".29"/>
+      <circle r="264" stroke-dasharray="72 34 28 80 26 39" opacity=".38"/>
+      <circle r="325" stroke-dasharray="32 53 78 94 77 84" opacity=".38"/>
+      <circle r="398" stroke-dasharray="96 115 53 71 23 76" opacity=".36"/>
+      <circle r="480" stroke-dasharray="88 130 96 127 53 80" opacity=".49"/>
+      <circle r="565" stroke-dasharray="64 62 117 234 69 91" opacity=".3"/>
+      <circle r="652" stroke-dasharray="82 47 96 52 125 116" opacity=".44"/>
+    </g>
+  </defs>
+  <path fill="url(#night)" d="M0 0h1000v230H0z"/>
+  <g transform="translate(333 -111)">
+    <use href="#stars"/>
+    <use href="#stars" transform="rotate(34) scale(.91)" opacity=".52"/>
+    <use href="#stars" transform="rotate(88) scale(1.07)" opacity=".56"/>
+    <use href="#stars" transform="rotate(131) scale(1.12)" opacity=".4"/>
+    <use href="#stars" transform="rotate(73) scale(.97)" opacity=".45"/>
+    <use href="#stars" transform="rotate(19) scale(1.16)" opacity=".36"/>
+    <use href="#stars" transform="rotate(39) scale(1.02)" opacity=".32"/>
+    <g fill="none" stroke-width="2" stroke-linecap="round">
+      <circle r="208" stroke="#faeddc" stroke-dasharray="64 1600" transform="rotate(106)"/>
+      <circle r="373" stroke="#e4ebff" stroke-dasharray="58 3000" transform="rotate(40)"/>
+      <circle r="519" stroke="#95b1ff" stroke-dasharray="129 4000" transform="rotate(14)"/>
+      <circle r="280" stroke="#dde8ff" stroke-dasharray="52 2000" transform="rotate(67)"/>
+    </g>
+  </g>
+  <path filter="url(#grain)" opacity=".11" d="M0 0h1000v230H0z"/>
+</svg>
