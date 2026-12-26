@@ -1,3 +1,6 @@
+import { getAttachments } from "@/features/attachments/queries";
+import { IssueAttachments } from "@/features/attachments/components/issue-attachments";
+import { getMembers } from "@/features/workspaces/queries";
 import { getProjectById, getProjectMembers } from "@/features/projects/queries";
 
 import { getIssueById, getIssues } from "@/features/issues/queries";
@@ -94,34 +97,37 @@ export default async function IssuesPage({ params, searchParams }: Props) {
 
   const issuesPath = `/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${projectId}/issues`;
 
-const [comments, currentUser, activities] = selectedIssue
-  ? await Promise.all([
-      getComments(
-        workspaceSlug,
-        projectId,
-        selectedIssue.id
-      ),
+  const target = selectedIssue && { slug: workspaceSlug, projectId, issueId: selectedIssue.id };
+  const [comments, currentUser, activities, files, workspaceMembers] = target
+    ? await Promise.all([
+        getComments(workspaceSlug, projectId, target.issueId),
+        getMe(),
+        getActivities(workspaceSlug, projectId, target.issueId),
+        getAttachments(target).catch(() => null),
+        getMembers(workspaceSlug).catch(() => []),
+      ])
+    : [[], null, [], null, []];
 
-      getMe(),
-
-      getActivities(
-        workspaceSlug,
-        projectId,
-        selectedIssue.id
-      ),
-    ])
-  : [[], null, []];
+  const role = workspaceMembers.find((member) => member.user_id === currentUser?.id)?.role;
 
   return (
     <>
       <IssueList slug={workspaceSlug} project={issueProject} issues={issues} />
 
-      {selectedIssue && (
+      {selectedIssue && target && currentUser && (
         <IssueDetails
           key={selectedIssue.id}
           slug={workspaceSlug}
           project={issueProject}
           issue={selectedIssue}
+          attachments={
+            <IssueAttachments
+              target={target}
+              files={files}
+              userId={currentUser.id}
+              canManage={role === "admin" || role === "owner"}
+            />
+          }
         >
           <IssueComments
             slug={workspaceSlug}

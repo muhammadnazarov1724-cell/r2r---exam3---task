@@ -18,7 +18,7 @@ export type Member = {
   user: { display_name: string; email: string };
 };
 export type MemberAction = (slug: string, input: MemberInput) =>
-  Promise<{ success: true } | { message: string }>;
+  Promise<{ success: true; invitePath?: string } | { message: string }>;
 
 export const accessSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("leave") }),

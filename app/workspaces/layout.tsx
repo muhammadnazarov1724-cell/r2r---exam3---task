@@ -1,3 +1,4 @@
+import { NotificationProvider } from "@/features/notifications/components/notification-menu";
 import { ProjectNavigation } from "@/features/projects/components/project-navigation";
 import { CreateWorkspaceDialog } from "@/features/workspaces/components/create-workspace-dialog";
 import { getWorkspaces } from "@/features/workspaces/queries";
@@ -21,13 +22,15 @@ async function WorkspaceShell({ children }: { children: React.ReactNode }) {
   return (
     <WorkspaceContext value={workspaces}>
       <ProjectNavigation>
-        <TopBar name={user.display_name} userId={user.id} signOut={logoutUser} />
-        <div className="flex min-h-0 flex-1 px-2 pb-2 sm:pl-0">
-          <WorkspaceSidebar />
-          <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#252526] bg-[#141415] lg:peer-[:not([inert])]:rounded-l-none lg:peer-[:not([inert])]:border-l-0">
-            {children}
-          </main>
-        </div>
+        <NotificationProvider>
+          <TopBar name={user.display_name} userId={user.id} signOut={logoutUser} />
+          <div className="flex min-h-0 flex-1 px-2 pb-2 sm:pl-0">
+            <WorkspaceSidebar />
+            <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#252526] bg-[#141415] lg:peer-[:not([inert])]:rounded-l-none lg:peer-[:not([inert])]:border-l-0">
+              {children}
+            </main>
+          </div>
+        </NotificationProvider>
         <CreateWorkspaceDialog
           email={user.email}
           createAction={createWorkspace}

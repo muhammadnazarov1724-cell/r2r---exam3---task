@@ -14,7 +14,7 @@ import { loginUser } from "../actions";
 const inputStyle =
   "mt-2 h-12 w-full rounded-xl border border-slate-300 px-4 text-base font-normal shadow-xs placeholder:text-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 focus:outline-none aria-invalid:border-red-500";
 
-export function LoginForm() {
+export function LoginForm({ inviteEmail }: { inviteEmail?: string }) {
 
   const router = useRouter();
 
@@ -27,7 +27,7 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
 
     defaultValues: {
-      email: "",
+      email: inviteEmail ?? "",
       password: "",
     },
   });
@@ -37,7 +37,8 @@ export function LoginForm() {
       const result = await loginUser(data);
 
       if (result.success) {
-        router.replace("/workspaces");
+        if (inviteEmail) router.refresh();
+        else router.replace("/workspaces");
       } else {
         setError("root", {
           message: result.message,

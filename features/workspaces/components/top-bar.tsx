@@ -1,4 +1,5 @@
-import { CircleHelp, Inbox, Search } from "lucide-react";
+import { NotificationTarget } from "@/features/notifications/components/notification-menu";
+import { CircleHelp, Search } from "lucide-react";
 
 import { MobileSidebar } from "./workspace-sidebar";
 import { AccountMenu } from "./account-menu";
@@ -21,7 +22,7 @@ export function TopBar({ name, userId, signOut }: TopBarProps) {
         <button disabled className="hidden h-7 rounded-md border border-[#36393a] bg-[#1f2021] px-2.5 text-[13px] font-medium md:block">
           Get started
         </button>
-        <Inbox size={18} className="hidden sm:block" />
+        <NotificationTarget />
         <CircleHelp size={18} className="hidden sm:block" />
         <span className="grid size-5 place-items-center rounded-full bg-[#33691e] text-[10px] text-white">{name.slice(0, 1).toUpperCase()}</span>
       </div>

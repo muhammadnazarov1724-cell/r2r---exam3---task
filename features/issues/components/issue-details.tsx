@@ -46,7 +46,8 @@ type Props = {
   project: IssueProject;
 
   issue: Issue;
-    children: React.ReactNode;
+  attachments: React.ReactNode;
+  children: React.ReactNode;
 
 };
 
@@ -76,7 +77,7 @@ function getInitialValues(issue: Issue): UpdateIssueForm {
   };
 }
 
-export function IssueDetails({ slug, project, issue, children }: Props) {
+export function IssueDetails({ slug, project, issue, attachments, children }: Props) {
   const router = useRouter();
 
   const titleRef = useRef<HTMLDivElement>(null);
@@ -450,6 +451,8 @@ export function IssueDetails({ slug, project, issue, children }: Props) {
                 className="min-h-36 w-full resize-y rounded-md bg-transparent p-2 text-[15px] leading-6 text-zinc-200 outline-none placeholder:text-zinc-500 focus:ring-1 focus:ring-white/10"
               />
             </div>
+
+            {attachments}
 
             {/* PROPERTIES */}
 

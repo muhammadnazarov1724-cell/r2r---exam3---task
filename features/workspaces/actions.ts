@@ -156,7 +156,7 @@ export async function deleteWorkspace(
 export async function manageMember(
   slug: string,
   data: MemberInput
-): Promise<{ success: true } | { message: string }> {
+): Promise<{ success: true; invitePath?: string } | { message: string }> {
 
   const parsed = memberFormSchema.safeParse(data);
 
@@ -196,10 +196,14 @@ export async function manageMember(
         }
       );
 
-      z.object({
-        id: z.string(),
+      const invite = z.object({
+        token: z.string().min(1).optional(),
         email: z.email(),
       }).parse(response);
+
+      if (invite.token) {
+        return { success: true, invitePath: "/invites/" + encodeURIComponent(invite.token) };
+      }
     }
 
     // EDIT ROLE
