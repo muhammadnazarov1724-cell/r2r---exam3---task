@@ -1,76 +1,125 @@
+import { getProjectById, getProjectMembers } from "@/features/projects/queries";
+
+import { getIssueById, getIssues } from "@/features/issues/queries";
+
+import { getStates } from "@/features/states/queries";
+
+import { getLabels } from "@/features/labels/queries";
+
+import { IssueDetails } from "@/features/issues/components/issue-details";
+
+import { IssueList } from "@/features/issues/components/issue-list";
+
+import type { IssueProject } from "@/features/issues/schema";
 import Link from "next/link";
-import { ChevronRight, List, Settings, SquareStack } from "lucide-react";
-import { ProjectEmpty } from "@/features/projects/components/project-empty";
-import { getProjectById } from "@/features/projects/queries";
-export const metadata = { title: "Work items | Taskflow" };
 
-export default async function IssuesPage({
-  params,
-}: {
-  params: Promise<{ workspaceSlug: string; projectId: string }>;
-}) {
+export const metadata = {
+  title: "Work items | Taskflow",
+};
+
+type Props = {
+  params: Promise<{
+    workspaceSlug: string;
+    projectId: string;
+  }>;
+
+  searchParams: Promise<{
+    workItem?: string | string[];
+  }>;
+};
+
+export default async function IssuesPage({ params, searchParams }: Props) {
   const { workspaceSlug, projectId } = await params;
-  const base = "/workspaces/" + encodeURIComponent(workspaceSlug) + "/projects";
-  const project = await getProjectById(workspaceSlug, projectId);
 
-  const name = project.name;
-  const issues: { id: string; title: string }[] = [];
-  const button =
-    "rounded-md bg-sky-400 px-3 py-1.5 font-medium text-black disabled:cursor-not-allowed disabled:opacity-60";
+  const { workItem } = await searchParams;
+  const issueId = typeof workItem === "string" ? workItem : undefined;
+
+  const [project, issues, states, labels, members, selectedIssue] =
+    await Promise.all([
+      getProjectById(workspaceSlug, projectId),
+      getIssues(workspaceSlug, projectId),
+      getStates(workspaceSlug, projectId),
+      getLabels(workspaceSlug, projectId),
+      getProjectMembers(workspaceSlug, projectId),
+      issueId ? getIssueById(workspaceSlug, projectId, issueId) : null,
+    ]);
+
+  const issueProject: IssueProject = {
+    id: project.id,
+
+    name: project.name,
+
+    identifier: project.identifier,
+
+    states: [...states]
+      .sort((a, b) => a.order - b.order)
+      .map((state) => ({
+        id: state.id,
+
+        name: state.name,
+
+        color: state.color,
+
+        group: state.group,
+
+        is_default: state.is_default,
+      })),
+
+    labels: labels.map((label) => ({
+      id: label.id,
+
+      name: label.name,
+
+      color: label.color,
+    })),
+
+    members: members.map((member) => ({
+      id: member.user_id,
+
+      name: member.user.display_name || member.user.email,
+    })),
+
+    issues: issues.map((issue) => ({
+      id: issue.id,
+
+      title: issue.title,
+
+      sequence_id: issue.sequence_id,
+    })),
+  };
+
+  const issuesPath =
+    `/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${projectId}/issues`;
 
   return (
     <>
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-white/10 px-4 text-[13px]">
-        <Link
-          href={base + "/" + encodeURIComponent(projectId) + "/overview"}
-          className="min-w-0 truncate text-zinc-400 hover:text-white"
-        >
-          {name}
-        </Link>
-        <ChevronRight size={14} />
-        <SquareStack size={15} />
-        <h1 className="mr-auto shrink-0">Work items</h1>
-        <List size={18} className="hidden sm:block" />
-        <button
-          disabled
-          title="Issue creation is not connected yet"
-          className={button}
-        >
-          Add work item
-        </button>
-        <Link
-          href={base + "/" + encodeURIComponent(projectId) + "/settings"}
-          aria-label="Project settings"
-          title="Project settings"
-          className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-        >
-          <Settings size={16} />
-        </Link>
-      </header>
-      <div className="flex flex-1 flex-col overflow-y-auto">
-        {issues.length ? (
-          <ul>
-            {issues.map((issue) => (
-              <li
-                key={issue.id}
-                className="border-b border-white/10 px-5 py-3 wrap-anywhere"
-              >
-                {issue.title}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <ProjectEmpty work>
-            <button
-              disabled
-              title="Issue creation is not connected yet"
-              className={button}
-            >
-              Create your first work item
-            </button>
-          </ProjectEmpty>
-        )}
-      </div>
+      <IssueList
+        slug={workspaceSlug}
+        project={issueProject}
+        issues={issues}
+      />
+
+      {selectedIssue && (
+        <IssueDetails
+          key={selectedIssue.id}
+          slug={workspaceSlug}
+          project={issueProject}
+          issue={selectedIssue}
+        />
+      )}
+
+      {issueId && !selectedIssue && (
+        <div className="fixed right-5 bottom-5 z-50 rounded-lg border border-red-500/30 bg-[#251919] p-4 text-sm text-red-400">
+          Work item not found.
+
+          <Link
+            href={issuesPath}
+            className="ml-3 text-sky-400"
+          >
+            Close
+          </Link>
+        </div>
+      )}
     </>
   );
 }

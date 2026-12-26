@@ -24,3 +24,83 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
+.issue-calendar .rdp-root {
+  --rdp-accent-color: #38bdf8;
+  --rdp-accent-background-color: #164e63;
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-width: 36px;
+  --rdp-selected-border: 1px solid #38bdf8;
+  --rdp-day_button-border-radius: 8px;
+  --rdp-today-color: #38bdf8;
+
+  font-size: 14px;
+  color: #e4e4e7;
+}
+
+.issue-calendar .rdp-month_caption {
+  font-size: 17px;
+  font-weight: 600;
+  color: #d4d4d8;
+  margin-bottom: 12px;
+}
+
+.issue-calendar .rdp-weekday {
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.issue-calendar .rdp-day_button {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.issue-calendar .rdp-day_button:hover {
+  background-color: #333333;
+}
+
+.issue-calendar .rdp-selected .rdp-day_button {
+  background-color: #0284c7;
+  color: white;
+}
+
+.issue-calendar .rdp-chevron {
+  fill: #a1a1aa;
+  width: 16px;
+  height: 16px;
+}
+
+.issue-calendar .rdp-dropdown {
+  color-scheme: dark;
+}
+
+.issue-calendar .rdp-dropdown option {
+  background-color: #202122;
+  color: white;
+}
+
+.issue-calendar .rdp-today {
+  position: relative;
+}
+
+.issue-calendar .rdp-today::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #38bdf8;
+  pointer-events: none;
+}
+
+.issue-calendar .rdp-disabled {
+  opacity: 0.3;
+}

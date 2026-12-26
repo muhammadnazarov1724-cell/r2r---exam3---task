@@ -25,7 +25,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   X,
-  PenLine,
   Settings,
   SlidersHorizontal,
   Sparkles,
@@ -33,6 +32,9 @@ import {
   StickyNote,
   UserRoundCheck,
   Tag,
+  ChartNoAxesCombined,
+  Layers,
+  FileText,
 } from "lucide-react";
 
 const tools = [
@@ -44,7 +46,6 @@ const tools = [
 
 const shortcuts = [
   { label: "Home", icon: House },
-  { label: "Drafts", icon: PenLine },
   { label: "Your work", icon: UserRoundCheck },
   { label: "Stickies", icon: StickyNote },
 ];
@@ -297,27 +298,37 @@ function PanelContent({
         >
           <SquareStack size={16} /> New work item
         </button>
-        {shortcuts.map(({ label, icon: Icon }) =>
-          label === "Home" ? (
-            <Link
-              href={home}
-              key={label}
-              onClick={onNavigate}
-              className={
-                row +
-                (!segments.length || segments.at(-1) === "home"
-                  ? highlight
-                  : " hover:bg-white/5")
-              }
-            >
-              <Icon size={16} /> {label}
-            </Link>
-          ) : (
-            <div key={label} className={row}>
-              <Icon size={16} /> {label}
-            </div>
-          ),
-        )}
+{shortcuts.map(({ label, icon: Icon }) => {
+  const href = label === "Home" ? home : null;
+  const isActive =
+    label === "Home" && (!segments.length || segments.at(-1) === "home");
+
+  if (!href) {
+    return (
+      <div key={label} className={row}>
+        <Icon size={16} />
+        {label}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      key={label}
+      href={href}
+      onClick={onNavigate}
+      className={
+        row +
+        (isActive
+          ? highlight
+          : " hover:bg-white/5")
+      }
+    >
+      <Icon size={16} />
+      {label}
+    </Link>
+  );
+})}
         <h3 className={heading}>
           <span className="truncate">{active?.name ?? "Workspace"}</span>{" "}
           <ChevronDown size={14} />
@@ -335,21 +346,140 @@ function PanelContent({
                 className="-rotate-90 group-open:rotate-0"
               />
             </summary>
-            {projects.map((p) => (
+{projects.map((p) => {
+  const projectBase =
+    base + "/" + encodeURIComponent(p.id);
+
+  const isCurrentProject =
+    segments[1] === "projects" &&
+    segments[2] === p.id;
+
+  const projectItems = [
+    {
+      label: "Overview",
+      icon: ChartNoAxesCombined,
+      path: "overview",
+    },
+    {
+      label: "Work items",
+      icon: SquareStack,
+      path: "issues",
+    },
+    {
+      label: "Views",
+      icon: Layers,
+      path: "views",
+      disabled: true,
+    },
+    {
+      label: "Pages",
+      icon: FileText,
+      path: "pages",
+      disabled: true,
+    },
+  ];
+
+  return (
+    <details
+      key={p.id}
+      open={isCurrentProject}
+      className="group/project mb-1"
+    >
+      {/* PROJECT NAME */}
+
+      <summary
+        className="flex h-8 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm text-zinc-300 transition-colors select-none hover:bg-white/[0.06] [&::-webkit-details-marker]:hidden"
+      >
+        {/* PROJECT ICON */}
+
+        <span className="grid size-5 shrink-0 place-items-center rounded bg-sky-400/15 text-xs font-medium text-sky-300">
+          {p.identifier[0]}
+        </span>
+
+        {/* PROJECT TITLE */}
+
+        <span className="min-w-0 flex-1 truncate">
+          {p.name}
+        </span>
+
+        {/* PROJECT SETTINGS */}
+
+        <Link
+          href={`${projectBase}/settings`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onNavigate?.();
+          }}
+          title="Project settings"
+          aria-label={`Settings for ${p.name}`}
+          className="rounded p-1 opacity-0 transition hover:bg-white/10 group-hover/project:opacity-100 focus:opacity-100"
+        >
+          <Settings size={14} />
+        </Link>
+
+        {/* ARROW */}
+
+        <ChevronDown
+          size={14}
+          className="shrink-0 -rotate-90 text-zinc-400 transition-transform duration-200 group-open/project:rotate-0"
+        />
+      </summary>
+
+      {/* PROJECT SUBMENU */}
+
+      <div className="mt-1 ml-[15px] space-y-0.5 border-l border-white/10 pl-2">
+        {projectItems.map(
+          ({
+            label,
+            icon: Icon,
+            path,
+            disabled,
+          }) => {
+            const isActive =
+              isCurrentProject &&
+              segments[3] === path;
+
+            if (disabled) {
+              return (
+                <div
+                  key={path}
+                  title="Coming soon"
+                  className="flex h-8 cursor-not-allowed items-center gap-2 rounded-lg px-2 text-sm text-zinc-500"
+                >
+                  <Icon size={16} />
+
+                  {label}
+                </div>
+              );
+            }
+
+            return (
               <Link
-                key={p.id}
-                href={base + "/" + encodeURIComponent(p.id) + "/overview"}
+                key={path}
+                href={`${projectBase}/${path}`}
                 onClick={onNavigate}
+                aria-current={
+                  isActive ? "page" : undefined
+                }
                 className={
-                  row + (segments[2] === p.id ? highlight : " hover:bg-white/5")
+                  row +
+                  " text-sm transition-colors" +
+                  (isActive
+                    ? highlight
+                    : " text-zinc-300 hover:bg-white/5")
                 }
               >
-                <span className="grid size-5 shrink-0 place-items-center rounded bg-sky-400/15 text-xs text-sky-300">
-                  {p.identifier[0]}
-                </span>
-                <span className="truncate">{p.name}</span>
+                <Icon size={16} />
+
+                {label}
               </Link>
-            ))}
+            );
+          }
+        )}
+      </div>
+    </details>
+  );
+})}
           </details>
         )}
         <div className="mt-auto flex items-center justify-between px-2 pt-6 pb-1 text-[13px] text-[#afb2b3]">

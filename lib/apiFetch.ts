@@ -58,12 +58,24 @@ async function request(
 
   const result = await response.json().catch(() => null);
 
-  if (!response.ok) {
-    throw new ApiError(
+if (!response.ok) {
+  if (process.env.NODE_ENV === "development") {
+    console.error(
+      "API ERROR:",
       response.status,
-      result?.error?.message || "Ошибка сервера"
+      result?.error?.message
     );
+
+    console.dir(result?.error?.details, {
+      depth: null,
+    });
   }
+
+  throw new ApiError(
+    response.status,
+    result?.error?.message || "Ошибка сервера"
+  );
+}
 
   return result;
 }
