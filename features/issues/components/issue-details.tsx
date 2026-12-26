@@ -46,6 +46,8 @@ type Props = {
   project: IssueProject;
 
   issue: Issue;
+    children: React.ReactNode;
+
 };
 
 function getInitialValues(issue: Issue): UpdateIssueForm {
@@ -74,7 +76,7 @@ function getInitialValues(issue: Issue): UpdateIssueForm {
   };
 }
 
-export function IssueDetails({ slug, project, issue }: Props) {
+export function IssueDetails({ slug, project, issue, children }: Props) {
   const router = useRouter();
 
   const titleRef = useRef<HTMLDivElement>(null);
@@ -556,6 +558,7 @@ export function IssueDetails({ slug, project, issue }: Props) {
 
               <p>Updated at {issue.updated_at.slice(0, 10)}</p>
             </div>
+            {children}
           </fieldset>
 
           {/* ERROR */}

@@ -12,6 +12,10 @@ import { IssueList } from "@/features/issues/components/issue-list";
 
 import type { IssueProject } from "@/features/issues/schema";
 import Link from "next/link";
+import { getComments } from "@/features/comments/queries";
+import { IssueComments } from "@/features/comments/components/issue-comments";
+import { getMe } from "@/features/auth/queries";
+import { getActivities } from "@/features/activity/queries";
 
 export const metadata = {
   title: "Work items | Taskflow",
@@ -88,16 +92,29 @@ export default async function IssuesPage({ params, searchParams }: Props) {
     })),
   };
 
-  const issuesPath =
-    `/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${projectId}/issues`;
+  const issuesPath = `/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${projectId}/issues`;
+
+const [comments, currentUser, activities] = selectedIssue
+  ? await Promise.all([
+      getComments(
+        workspaceSlug,
+        projectId,
+        selectedIssue.id
+      ),
+
+      getMe(),
+
+      getActivities(
+        workspaceSlug,
+        projectId,
+        selectedIssue.id
+      ),
+    ])
+  : [[], null, []];
 
   return (
     <>
-      <IssueList
-        slug={workspaceSlug}
-        project={issueProject}
-        issues={issues}
-      />
+      <IssueList slug={workspaceSlug} project={issueProject} issues={issues} />
 
       {selectedIssue && (
         <IssueDetails
@@ -105,17 +122,22 @@ export default async function IssuesPage({ params, searchParams }: Props) {
           slug={workspaceSlug}
           project={issueProject}
           issue={selectedIssue}
-        />
+        >
+          <IssueComments
+            slug={workspaceSlug}
+            projectId={projectId}
+            issueId={selectedIssue.id}
+            comments={comments}
+            currentUserId={currentUser?.id}
+            activities={activities}
+          />
+        </IssueDetails>
       )}
 
       {issueId && !selectedIssue && (
         <div className="fixed right-5 bottom-5 z-50 rounded-lg border border-red-500/30 bg-[#251919] p-4 text-sm text-red-400">
           Work item not found.
-
-          <Link
-            href={issuesPath}
-            className="ml-3 text-sky-400"
-          >
+          <Link href={issuesPath} className="ml-3 text-sky-400">
             Close
           </Link>
         </div>
